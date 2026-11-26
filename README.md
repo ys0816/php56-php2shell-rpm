@@ -1,22 +1,32 @@
-# PHP 5.6.40 PHP2Shell Mitigation RPM
+# PHP 5.6.40 Security Backport RPM
 
 ## Overview
 
-This repository contains RPM packages rebuilt from Remi Collet's PHP 5.6.40 security backports for EL6, with additional security patches to address the PHP2Shell vulnerabilities.
+This repository contains PHP 5.6.40 RPM packages rebuilt from Remi Collet's PHP 5.6 security backports for EL6, with additional security patches based on Anton Barinov's `php2shell-patches` project.
 
-Target vulnerabilities:
+The packages address the following vulnerabilities:
 
 - CVE-2026-109618
 - CVE-2026-109619
+- CVE-2026-115560
+- CVE-2026-126714
+- CVE-2026-128064
+- CVE-2026-129289
+- CVE-2026-129496
 
 ## Changes
 
 - Based on Remi Collet's `PHP-5.6-security-backports` source code.
-- Added Anton Barinov's `php-5.6-enhanced-remicollet.patch` as `Patch1` in the SPEC file, applied automatically during the `%prep` stage.
+- Added Anton Barinov's `php-5.6-enhanced-remicollet.patch` as `Patch1` in the SPEC file. This patch is applied automatically during the `%prep` stage.
+- Added individual security patches from Anton Barinov's `php2shell-patches` project:
+  - `cve-2026-126714-php5.patch` (`Patch2`)
+  - `cve-2026-128064-php5.patch` (`Patch3`)
+  - `cve-2026-129289-php5.patch` (`Patch4`)
+  - `cve-2026-129496-php5.patch` (`Patch5`)
 - Modified the SPEC file for EL6 compatibility.
 - Preserved the original RPM Release number: `23.el6.remi`.
 
-The original Release number was retained to maintain version dependencies with related packages such as `php-common`.
+The original Release number was retained to maintain version dependencies with related packages such as `php-common` and `php-cli`.
 
 ## RPM Information
 
@@ -64,11 +74,11 @@ Run the installation command from the directory containing the RPM file.
 
 ## References
 
-- Remi Collet's PHP 5.6 Security Backports  
-  https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports
-
 - Anton Barinov's PHP2Shell Patches  
   https://github.com/Anton-Barinov/php2shell-patches
+
+- Remi Collet's PHP 5.6 Security Backports  
+  https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports
 
 - Remi RPM Archive (EL6 PHP 5.6)  
   https://rpms.remirepo.net/archives/enterprise/6/php56/x86_64/
@@ -79,4 +89,6 @@ This repository is intended for maintaining existing environments running PHP 5.
 
 PHP 5.6 and RHEL/CentOS 6 are legacy versions. Additional security measures are required for the entire operating environment, including the operating system and PHP runtime.
 
-The patches included in this repository do not guarantee protection against vulnerabilities other than those explicitly listed above.
+The additional security patches documented in this repository specifically address the vulnerabilities listed above. They do not guarantee protection against other known or unknown vulnerabilities.
+
+These patches are community-maintained backports and are not official PHP Group security releases.

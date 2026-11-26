@@ -185,6 +185,10 @@ Source99: php-fpm.init
 
 # Build fixes
 Patch1: php-5.6-enhanced-remicollet.patch
+Patch2: cve-2026-126714-php5.patch
+Patch3: cve-2026-128064-php5.patch
+Patch4: cve-2026-129289-php5.patch
+Patch5: cve-2026-129496-php5.patch
 
 # WIP
 
@@ -920,6 +924,10 @@ echo CIBLE = %{name}-%{version}-%{release} oci8=%{with_oci8} libzip=%{with_libzi
 sed -i '/PHP_IMAP.*recode_conflict.*imap/d' ext/recode/config9.m4
 
 %patch -P1 -p1
+%patch -P2 -p1
+%patch -P3 -p1
+%patch -P4 -p1
+%patch -P5 -p1
 
 rm ext/openssl/tests/bug65538_003.phpt
 

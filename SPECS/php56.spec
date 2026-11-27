@@ -163,7 +163,7 @@ URL: http://www.php.net/
 # Need to download official tarball and strip non-free stuff
 # wget http://www.php.net/distributions/php-%%{version}%%{?rcver}.tar.xz
 # ./strip.sh %%{version}
-Source0: php-src-security-backports.tar.gz
+Source0: PHP-5.6-security-backports-openssl11.tar.gz
 Source1: php.conf
 Source2: php.ini
 Source3: macros.php
@@ -184,11 +184,6 @@ Source51: opcache-default.blacklist
 Source99: php-fpm.init
 
 # Build fixes
-Patch1: php-5.6-enhanced-remicollet.patch
-Patch2: cve-2026-126714-php5.patch
-Patch3: cve-2026-128064-php5.patch
-Patch4: cve-2026-129289-php5.patch
-Patch5: cve-2026-129496-php5.patch
 
 # WIP
 
@@ -918,16 +913,10 @@ support for using the enchant library to PHP.
 %prep
 echo CIBLE = %{name}-%{version}-%{release} oci8=%{with_oci8} libzip=%{with_libzip}
 
-%setup -q -n php-src-security-PHP-5.6-security-backports
+%setup -q -n php-src-security-PHP-5.6-security-backports-openssl11
 
 # Allow recode to be configured together with IMAP
 sed -i '/PHP_IMAP.*recode_conflict.*imap/d' ext/recode/config9.m4
-
-%patch -P1 -p1
-%patch -P2 -p1
-%patch -P3 -p1
-%patch -P4 -p1
-%patch -P5 -p1
 
 rm ext/openssl/tests/bug65538_003.phpt
 
@@ -1122,7 +1111,7 @@ ln -sf ../configure
     --with-t1lib=%{_prefix} \
     --without-gdbm \
     --with-jpeg-dir=%{_prefix} \
-    --with-openssl \
+    --with-openssl=/usr/local/openresty/openssl111 \
     --with-system-ciphers \
 %if %{with_libpcre}
     --with-pcre-regex=%{_prefix} \

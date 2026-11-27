@@ -2,9 +2,9 @@
 
 ## Overview
 
-This repository contains PHP 5.6.40 RPM packages rebuilt from Remi Collet's PHP 5.6 security backports for EL6, with additional security patches based on Anton Barinov's `php2shell-patches` project.
+This repository contains PHP 5.6.40 RPM packages rebuilt from Remi Collet's PHP 5.6 security backports for EL6.
 
-The packages address the following vulnerabilities:
+The packages include security fixes intended to address the following vulnerabilities:
 
 - CVE-2026-109618
 - CVE-2026-109619
@@ -16,13 +16,8 @@ The packages address the following vulnerabilities:
 
 ## Changes
 
-- Based on Remi Collet's `PHP-5.6-security-backports` source code.
-- Added Anton Barinov's `php-5.6-enhanced-remicollet.patch` as `Patch1` in the SPEC file. This patch is applied automatically during the `%prep` stage.
-- Added individual security patches from Anton Barinov's `php2shell-patches` project:
-  - `cve-2026-126714-php5.patch` (`Patch2`)
-  - `cve-2026-128064-php5.patch` (`Patch3`)
-  - `cve-2026-129289-php5.patch` (`Patch4`)
-  - `cve-2026-129496-php5.patch` (`Patch5`)
+- Based on Remi Collet's `PHP-5.6-security-backports-openssl11` branch.
+- Built PHP using the security fixes included in the selected source code.
 - Modified the SPEC file for EL6 compatibility.
 - Preserved the original RPM Release number: `23.el6.remi`.
 
@@ -66,7 +61,7 @@ Run the installation command from the directory containing the RPM file.
 ## Repository Structure
 
 - `RPMS/x86_64/` - Built binary RPM packages
-- `SOURCES/` - PHP source code, patches, and configuration files
+- `SOURCES/` - PHP source archive and configuration files
 - `SPECS/` - RPM SPEC file
 - `SRPMS/` - Source RPM package
 - `BUILD.md` - Build instructions
@@ -74,11 +69,8 @@ Run the installation command from the directory containing the RPM file.
 
 ## References
 
-- Anton Barinov's PHP2Shell Patches  
-  https://github.com/Anton-Barinov/php2shell-patches
-
-- Remi Collet's PHP 5.6 Security Backports  
-  https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports
+- Remi Collet's PHP 5.6 Security Backports (OpenSSL 1.1 branch)  
+  https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports-openssl11
 
 - Remi RPM Archive (EL6 PHP 5.6)  
   https://rpms.remirepo.net/archives/enterprise/6/php56/x86_64/
@@ -89,6 +81,6 @@ This repository is intended for maintaining existing environments running PHP 5.
 
 PHP 5.6 and RHEL/CentOS 6 are legacy versions. Additional security measures are required for the entire operating environment, including the operating system and PHP runtime.
 
-The additional security patches documented in this repository specifically address the vulnerabilities listed above. They do not guarantee protection against other known or unknown vulnerabilities.
+The security fixes included in the upstream source code are intended to address the vulnerabilities listed above. However, this does not guarantee protection against other known or unknown vulnerabilities.
 
-These patches are community-maintained backports and are not official PHP Group security releases.
+These security fixes are community-maintained backports and are not official PHP Group security releases.

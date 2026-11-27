@@ -2,11 +2,11 @@
 
 ## 1. Overview
 
-This document describes the procedure for building PHP 5.6.40 RPM packages with additional security patches for EL6 (RHEL/CentOS 6).
+This document describes the procedure for building PHP 5.6.40 RPM packages for EL6 (RHEL/CentOS 6).
 
-The build is based on Remi Collet's PHP 5.6 security backports, with additional security patches from Anton Barinov's `php2shell-patches` project.
+The build is based on Remi Collet's PHP 5.6 security backports, using the `PHP-5.6-security-backports-openssl11` branch.
 
-The packages address the following vulnerabilities:
+The packages include security fixes intended to address the following vulnerabilities:
 
 - CVE-2026-109618
 - CVE-2026-109619
@@ -26,38 +26,25 @@ The packages address the following vulnerabilities:
 | GCC | 4.4.7 |
 | RPM Build Tools | rpmbuild |
 
-## 3. Source Code and Patches
+## 3. Source Code
 
-The following source code and patches are used.
+The following source code is used for the build.
 
 | File | Description | Source |
 |---|---|---|
-| `php-src-security-backports.tar.gz` | PHP 5.6 security backports | [Remi Collet / php-src-security](https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports) |
-| `php-5.6-enhanced-remicollet.patch` | Enhanced security patch for Remi's source tree | [Anton Barinov / php2shell-patches](https://github.com/Anton-Barinov/php2shell-patches/blob/main/patches/php-5.6-enhanced-remicollet.patch) |
-| `cve-2026-126714-php5.patch` | Security patch for CVE-2026-126714 | [Anton Barinov / php2shell-patches](https://github.com/Anton-Barinov/php2shell-patches/blob/main/patches/cve-2026-126714-php5.patch) |
-| `cve-2026-128064-php5.patch` | Security patch for CVE-2026-128064 | [Anton Barinov / php2shell-patches](https://github.com/Anton-Barinov/php2shell-patches/blob/main/patches/cve-2026-128064-php5.patch) |
-| `cve-2026-129289-php5.patch` | Security patch for CVE-2026-129289 | [Anton Barinov / php2shell-patches](https://github.com/Anton-Barinov/php2shell-patches/blob/main/patches/cve-2026-129289-php5.patch) |
-| `cve-2026-129496-php5.patch` | Security patch for CVE-2026-129496 | [Anton Barinov / php2shell-patches](https://github.com/Anton-Barinov/php2shell-patches/blob/main/patches/cve-2026-129496-php5.patch) |
+| `PHP-5.6-security-backports-openssl11.tar.gz` | PHP 5.6 security backports with OpenSSL 1.1 support | [Remi Collet / php-src-security](https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports-openssl11) |
 
-The patch-to-CVE mapping is as follows:
+The source archive contains Remi Collet's PHP 5.6 security backports and the associated source code changes.
 
-| Patch | CVE |
-|---|---|
-| `php-5.6-enhanced-remicollet.patch` (`Patch1`) | CVE-2026-109618, CVE-2026-109619, CVE-2026-115560 |
-| `cve-2026-126714-php5.patch` (`Patch2`) | CVE-2026-126714 |
-| `cve-2026-128064-php5.patch` (`Patch3`) | CVE-2026-128064 |
-| `cve-2026-129289-php5.patch` (`Patch4`) | CVE-2026-129289 |
-| `cve-2026-129496-php5.patch` (`Patch5`) | CVE-2026-129496 |
+The archive's top-level directory is:
 
-The patches are automatically applied by `rpmbuild` during the `%prep` stage, as defined in the SPEC file.
+```text
+php-src-security-PHP-5.6-security-backports-openssl11
+```
 
-The patch application order is:
+The security fixes included in the selected source code are intended to address the vulnerabilities listed in Section 1.
 
-1. `php-5.6-enhanced-remicollet.patch` (`Patch1`)
-2. `cve-2026-126714-php5.patch` (`Patch2`)
-3. `cve-2026-128064-php5.patch` (`Patch3`)
-4. `cve-2026-129289-php5.patch` (`Patch4`)
-5. `cve-2026-129496-php5.patch` (`Patch5`)
+No additional security patches from other projects are applied in this build.
 
 ## 4. SPEC File
 
@@ -66,14 +53,14 @@ The SPEC file is based on `php-5.6.40-41.remi.src.rpm` from the Remi repository.
 The following modifications are made for the EL6 build:
 
 - Set the RPM release to `23.el6.remi`.
-- Use `php-src-security-backports.tar.gz` as the source archive.
+- Use `PHP-5.6-security-backports-openssl11.tar.gz` as the source archive.
+- Set the source directory to `php-src-security-PHP-5.6-security-backports-openssl11`.
 - Remove the original patch definitions and their application directives that are not used with the security backports source tree.
-- Add Anton Barinov's enhanced security patch as `Patch1`.
-- Add the four individual CVE patches as `Patch2` through `Patch5`.
-- Apply all five patches during the `%prep` stage.
 - Adjust the ICU-related conditions for EL6.
 - Apply the recode/IMAP configuration workaround.
 - Adjust the embedded PHP library installation path and SONAME.
+
+The original RPM Release number `23.el6.remi` is preserved to maintain version dependencies with related packages such as `php-common` and `php-cli`.
 
 The SPEC file is located at:
 
@@ -105,15 +92,23 @@ Prepare the RPM build directories:
 mkdir -p ~/rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
 ```
 
-Copy the source archive, security patches, and required configuration files into the appropriate directories:
+Copy the source archive and required configuration files into the appropriate directories:
 
-- `SOURCES/`: Source archive, security patches, and configuration files
+- `SOURCES/`: Source archive and configuration files
 - `SPECS/`: SPEC file
 
-Prepare the source code and automatically apply all security patches without compiling:
+Prepare the source code without compiling:
 
 ```bash
 rpmbuild -bp ~/rpmbuild/SPECS/php56.spec
+```
+
+This command extracts the source archive and executes the `%prep` section of the SPEC file.
+
+The extracted source directory is:
+
+```text
+~/rpmbuild/BUILD/php-src-security-PHP-5.6-security-backports-openssl11
 ```
 
 Build the binary RPM and source RPM packages:
@@ -148,13 +143,12 @@ sha256sum -c SHA256SUMS
 | Directory / File | Description |
 |---|---|
 | `RPMS/x86_64/` | Built binary RPM packages |
-| `SOURCES/` | Source files, configuration files, and security patches |
+| `SOURCES/` | Source archive and configuration files |
 | `SPECS/` | RPM SPEC file |
 | `SRPMS/` | Source RPM package |
 | `SHA256SUMS` | SHA-256 checksums of distributed files |
 
 ## 9. References
 
-- [Anton Barinov - PHP2Shell Patches](https://github.com/Anton-Barinov/php2shell-patches)
-- [Remi Collet - PHP 5.6 Security Backports](https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports)
+- [Remi Collet - PHP 5.6 Security Backports (OpenSSL 1.1 branch)](https://github.com/remicollet/php-src-security/tree/PHP-5.6-security-backports-openssl11)
 - [Remi Repository - EL6 PHP 5.6 Archive](https://rpms.remirepo.net/archives/enterprise/6/php56/x86_64/)
